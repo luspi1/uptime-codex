@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/eslint-before-commit.mjs\"",
+            "commandWindows": "powershell -NoProfile -Command \"& node ((git rev-parse --show-toplevel) + '/.codex/hooks/eslint-before-commit.mjs'); exit $LASTEXITCODE\"",
+            "timeout": 120,
+            "statusMessage": "Checking ESLint before git commit"
+          }
+        ]
+      }
+    ]
+  }
+}

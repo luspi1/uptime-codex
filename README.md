@@ -15,7 +15,9 @@ npm run dev
 ```
 
 Фронтенд откроется на <http://localhost:3000>.
-Фронтенд написан на TypeScript. Проверки запускаются командами `npm test`, `npm run typecheck` и `npm run build` из каталога `frontend/`.
+Фронтенд написан на TypeScript. Проверки запускаются командами `npm run lint`, `npm test`, `npm run typecheck` и `npm run build` из каталога `frontend/`.
+
+Перед выполнением команды `git commit` через Codex хук `PreToolUse` из `.codex/hooks.json` запускает ESLint для всего фронтенда и блокирует команду при ошибках. Требуются Node.js в PATH и установленные зависимости фронтенда (`npm install` из `frontend/`). Откройте новую сессию Codex в доверенном проекте и подтвердите хук через `/hooks` (в приложении — Settings → Hooks). Хук работает в Windows, macOS и Linux, в том числе при запуске Codex из подкаталога. Обычные коммиты вне Codex этот хук не проверяет. Формат настройки описан в [документации Codex](https://learn.chatgpt.com/docs/hooks).
 
 Браузерные проверки дашборда: один раз установите Chromium командой `npx playwright install chromium`, затем запустите `npm run test:e2e` из `frontend/`. Тесты сами запускают Next.js на порту 3100 и подменяют ответы API: проверяют меню профиля, успешный выход на страницу логина, ошибку выхода и повторную попытку на мобильном экране. Скриншоты сохраняются в `frontend/test-results/`.
 
