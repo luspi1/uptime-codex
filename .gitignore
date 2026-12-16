@@ -13,3 +13,5 @@ backend/uploads/avatars/
 .env.*
 !.env.example
 /docs/tmp/
+/.playwright-mcp/
+/.codex/config.toml
