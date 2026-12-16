@@ -1,9 +1,44 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AuthError, createMonitor, deleteMonitor, listMonitors, updateMonitor, type Monitor } from "@/features/auth/api";
 import styles from "./Monitors.module.css";
+
+function getFaviconSource(url: string) {
+  try {
+    const site = new URL(url);
+    if (site.protocol === "http:" || site.protocol === "https:") {
+      return `${site.origin}/favicon.ico`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function SiteFavicon({ src }: { src: string | null }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return <span className={`${styles.favicon} ${styles.faviconFallback}`} aria-hidden="true">🌐</span>;
+  }
+
+  // Monitor URLs can point to any host, so the browser loads the icon directly.
+  return (
+    <Image
+      className={styles.favicon}
+      src={src}
+      alt=""
+      width={20}
+      height={20}
+      unoptimized
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 /** Manages the current user's monitors inside the protected dashboard. */
 export default function Monitors() {
@@ -117,20 +152,28 @@ export default function Monitors() {
         <div role="alert"><p>{loadError}</p><button className="button secondary" onClick={() => setAttempt((value) => value + 1)}>Повторить</button></div>
       ) : items.length === 0 ? <p className="muted">Пока нет сайтов. Добавьте первый сайт для мониторинга.</p> : (
         <ul className={styles.list} aria-label="Точки мониторинга">
-          {items.map((item) => <li key={item.id} className={styles.item}>
-            <p className={styles.url}>{item.url}</p>
-            <p className="muted">Частота опроса: {item.interval_minutes} мин.</p>
-            <span className={styles.status}>Ещё не проверялся</span>
-            <div className={styles.actions}>
-              <button className="button secondary" onClick={() => {
-                setEditing(item); setUrl(item.url); setInterval(String(item.interval_minutes));
-                setError(""); setNotice(""); dialog.current?.showModal();
-              }}>Редактировать</button>
-              <button className={`button secondary ${styles.danger}`} onClick={() => {
-                setDeleting(item); setError(""); setNotice(""); deleteDialog.current?.showModal();
-              }}>Удалить</button>
-            </div>
-          </li>)}
+          {items.map((item) => {
+            const favicon = getFaviconSource(item.url);
+            return (
+              <li key={item.id} className={styles.item}>
+                <p className={`${styles.url} ${styles.siteUrl}`}>
+                  <SiteFavicon key={favicon} src={favicon} />
+                  <span>{item.url}</span>
+                </p>
+                <p className="muted">Частота опроса: {item.interval_minutes} мин.</p>
+                <span className={styles.status}>Ещё не проверялся</span>
+                <div className={styles.actions}>
+                  <button className="button secondary" onClick={() => {
+                    setEditing(item); setUrl(item.url); setInterval(String(item.interval_minutes));
+                    setError(""); setNotice(""); dialog.current?.showModal();
+                  }}>Редактировать</button>
+                  <button className={`button secondary ${styles.danger}`} onClick={() => {
+                    setDeleting(item); setError(""); setNotice(""); deleteDialog.current?.showModal();
+                  }}>Удалить</button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
       <dialog ref={dialog} className={styles.dialog} aria-labelledby="site-form-title" onCancel={(event) => { if (submitting.current) event.preventDefault(); }}>
