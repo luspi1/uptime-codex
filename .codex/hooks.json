@@ -2,6 +2,18 @@
   "hooks": {
     "PreToolUse": [
       {
+        "matcher": "Bash|apply_patch|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/hooks/protect-committed-migrations.mjs\"",
+            "commandWindows": "powershell -NoProfile -Command \"& node ((git rev-parse --show-toplevel) + '/hooks/protect-committed-migrations.mjs'); exit $LASTEXITCODE\"",
+            "timeout": 10,
+            "statusMessage": "Protecting committed migrations"
+          }
+        ]
+      },
+      {
         "matcher": "Bash",
         "hooks": [
           {
